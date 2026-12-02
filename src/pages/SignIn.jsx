@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Logo } from '../ui.jsx';
@@ -7,6 +7,7 @@ export default function SignIn() {
   const { signIn } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
+  const nameId = useId();
   const [name, setName] = useState('');
   const [role, setRole] = useState(loc.state?.role || 'buyer');
   const back = loc.state?.back || (role === 'dealer' ? '/dealer/dashboard' : '/dashboard');
@@ -29,8 +30,8 @@ export default function SignIn() {
           ))}
         </div>
         <div className="mt-5">
-          <label className="label">Your {role === 'dealer' ? 'dealership' : 'first'} name</label>
-          <input className="input" placeholder={role === 'dealer' ? 'e.g. Sharma Motors' : 'e.g. Aaditya'} value={name} onChange={(e) => setName(e.target.value)} />
+          <label className="label" htmlFor={nameId}>Your {role === 'dealer' ? 'dealership' : 'first'} name</label>
+          <input id={nameId} className="input" placeholder={role === 'dealer' ? 'e.g. Sharma Motors' : 'e.g. Aaditya'} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <button className="btn-primary mt-6 w-full" disabled={!name.trim()}
           onClick={() => { signIn(name.trim(), role); nav(back); }}>
