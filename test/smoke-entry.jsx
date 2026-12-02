@@ -37,6 +37,13 @@ export async function runSmoke() {
   check('reserve button present', await until(() => !!btn('Reserve this offer')));
   btn('Reserve this offer').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   check('confirm modal opens', await until(() => !!btn('Confirm reservation')));
+  const dlg = () => document.querySelector('[role="dialog"]');
+  check('modal has dialog role, aria-modal and a title label', !!dlg() && dlg().getAttribute('aria-modal') === 'true' && document.getElementById(dlg().getAttribute('aria-labelledby'))?.textContent === 'Reserve this offer?');
+  check('modal moves focus inside the dialog', dlg().contains(document.activeElement));
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  check('Escape closes the modal', await until(() => !dlg()));
+  btn('Reserve this offer').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('modal reopens after Escape', await until(() => !!btn('Confirm reservation')));
   btn('Confirm reservation').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   check('reservation badge shows', await until(() => text().includes('Reserved (demo)')));
 
