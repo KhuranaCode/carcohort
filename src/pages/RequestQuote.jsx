@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CITIES, carById, variantTiers, TYPE_META } from '../data.js';
 import { Badge, SectionHeading } from '../ui.jsx';
@@ -9,6 +9,7 @@ export default function RequestQuote() {
   const { state, data, apiMode } = useApp();
   const nav = useNavigate();
   const [type, setType] = useState('car');
+  const uid = useId();
   const [carId, setCarId] = useState('');
   const [variant, setVariant] = useState('mid');
   const [variantText, setVariantText] = useState('');
@@ -88,8 +89,8 @@ export default function RequestQuote() {
         sub="Pick your vehicle, exact variant, budget and delivery date. Dealers then bid against your request - you see the lowest comparable final on-road price first. Demo: requests save to the local server only; no real dealer is contacted." />
       <form onSubmit={submit} className="card mt-8 space-y-6 p-8">
         <div>
-          <label className="label">Vehicle type</label>
-          <div className="grid grid-cols-4 gap-2">
+          <p className="label" id={`${uid}-type`}>Vehicle type</p>
+          <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby={`${uid}-type`}>
             {Object.entries(TYPE_META).map(([t, m]) => (
               <button type="button" key={t} onClick={() => { setType(t); setCarId(''); }}
                 className={`rounded-xl border-2 px-2 py-2.5 text-sm font-semibold transition ${type === t ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-200 text-slate-500 hover:border-brand-300'}`}>
@@ -100,36 +101,36 @@ export default function RequestQuote() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label className="label">Model</label>
-            <select className="input" value={carId} onChange={(e) => setCarId(e.target.value)} required>
+            <label className="label" htmlFor={`${uid}-model`}>Model</label>
+            <select id={`${uid}-model`} className="input" value={carId} onChange={(e) => setCarId(e.target.value)} required>
               <option value="" disabled>Select model</option>
               {models.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="label">Variant</label>
-            <select className="input" value={variant} onChange={(e) => setVariant(e.target.value)} disabled={!car}>
+            <label className="label" htmlFor={`${uid}-variant`}>Variant</label>
+            <select id={`${uid}-variant`} className="input" value={variant} onChange={(e) => setVariant(e.target.value)} disabled={!car}>
               {tiers.map((v) => <option key={v.id} value={v.id}>{v.label} (~{fmtINR(v.ex)} ex-showroom)</option>)}
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label className="label">Exact variant name (as the brochure calls it)</label>
-            <input className="input" placeholder="e.g. SX(O) Petrol DCT - offers are matched against this" value={variantText} onChange={(e) => setVariantText(e.target.value)} />
+            <label className="label" htmlFor={`${uid}-vtext`}>Exact variant name (as the brochure calls it)</label>
+            <input id={`${uid}-vtext`} className="input" placeholder="e.g. SX(O) Petrol DCT - offers are matched against this" value={variantText} onChange={(e) => setVariantText(e.target.value)} />
             <p className="mt-1 text-[11px] text-slate-400">Dealer offers name the exact variant they cover; we only mark an offer eligible for you when this matches.</p>
           </div>
           <div>
-            <label className="label">Registration city</label>
-            <select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
+            <label className="label" htmlFor={`${uid}-city`}>Registration city</label>
+            <select id={`${uid}-city`} className="input" value={city} onChange={(e) => setCity(e.target.value)}>
               {CITIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="label">Your budget / max you can pay (₹)</label>
-            <input className="input" inputMode="numeric" placeholder="e.g. 1700000" value={budget} onChange={(e) => setBudget(e.target.value)} required />
+            <label className="label" htmlFor={`${uid}-budget`}>Your budget / max you can pay (₹)</label>
+            <input id={`${uid}-budget`} className="input" inputMode="numeric" placeholder="e.g. 1700000" value={budget} onChange={(e) => setBudget(e.target.value)} required />
           </div>
           <div>
-            <label className="label">Requested delivery by</label>
-            <input className="input" type="date" value={deliveryBy} onChange={(e) => setDeliveryBy(e.target.value)} required />
+            <label className="label" htmlFor={`${uid}-delivery`}>Requested delivery by</label>
+            <input id={`${uid}-delivery`} className="input" type="date" value={deliveryBy} onChange={(e) => setDeliveryBy(e.target.value)} required />
           </div>
         </div>
         {car && (
