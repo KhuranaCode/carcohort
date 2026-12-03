@@ -55,6 +55,8 @@ export async function runSmoke() {
 
   nav('#/request');
   check('request page renders', await until(() => text().includes('Tell dealers exactly what you want')));
+  const unlabeled = [...document.querySelectorAll('form input, form select, form textarea')].filter((el) => !el.labels?.length && !el.getAttribute('aria-label'));
+  check('every quote-request field has a label', unlabeled.length === 0);
 
   root.unmount();
   const real = errors.filter((e) => !/fetch|network|Failed to fetch/i.test(e));
