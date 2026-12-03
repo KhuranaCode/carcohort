@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { carById, bestOffer } from '../data.js';
 import { Badge, Countdown, SectionHeading } from '../ui.jsx';
@@ -7,6 +7,7 @@ import { useApp } from '../store.jsx';
 
 function OfferForm({ group, onDone }) {
   const { state, submitOffer } = useApp();
+  const uid = useId();
   const [onRoad, setOnRoad] = useState('');
   const [variant, setVariant] = useState('');
   const [inclusions, setInclusions] = useState('');
@@ -46,18 +47,18 @@ function OfferForm({ group, onDone }) {
     }}>
       <p className="text-sm font-bold text-brand-950">Your bid for the {car.name} · {group.city} group</p>
       <div>
-        <label className="label">Exact variant this bid covers</label>
-        <input className="input" placeholder="e.g. SX(O) Petrol DCT" value={variant} onChange={(e) => setVariant(e.target.value)} required />
+        <label className="label" htmlFor={`${uid}-variant`}>Exact variant this bid covers</label>
+        <input id={`${uid}-variant`} className="input" placeholder="e.g. SX(O) Petrol DCT" value={variant} onChange={(e) => setVariant(e.target.value)} required />
         <p className="mt-1 text-[11px] text-slate-400">Bids are compared like-for-like - buyers match the variant before comparing prices.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label">Final on-road price (₹)</label>
-          <input className="input" inputMode="numeric" placeholder="e.g. 1639000" value={onRoad} onChange={(e) => setOnRoad(e.target.value)} required />
+          <label className="label" htmlFor={`${uid}-price`}>Final on-road price (₹)</label>
+          <input id={`${uid}-price`} className="input" inputMode="numeric" placeholder="e.g. 1639000" value={onRoad} onChange={(e) => setOnRoad(e.target.value)} required />
         </div>
         <div>
-          <label className="label">Offer valid till</label>
-          <input className="input" type="date" value={validTill} onChange={(e) => setValidTill(e.target.value)} required />
+          <label className="label" htmlFor={`${uid}-valid`}>Offer valid till</label>
+          <input id={`${uid}-valid`} className="input" type="date" value={validTill} onChange={(e) => setValidTill(e.target.value)} required />
         </div>
       </div>
       <fieldset className="rounded-lg border border-slate-200 p-3">
@@ -65,20 +66,20 @@ function OfferForm({ group, onDone }) {
         <div className="grid gap-3 sm:grid-cols-4">
           {[['exShowroom', 'Ex-showroom'], ['rto', 'RTO / road tax'], ['insurance', 'Insurance'], ['other', 'Other / accessories']].map(([k, l]) => (
             <div key={k}>
-              <label className="label">{l} (₹)</label>
-              <input className="input" inputMode="numeric" value={bd[k]} onChange={(e) => setBd({ ...bd, [k]: e.target.value })} />
+              <label className="label" htmlFor={`${uid}-bd-${k}`}>{l} (₹)</label>
+              <input id={`${uid}-bd-${k}`} className="input" inputMode="numeric" value={bd[k]} onChange={(e) => setBd({ ...bd, [k]: e.target.value })} />
             </div>
           ))}
         </div>
         {bdError && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{bdError}</p>}
       </fieldset>
       <div>
-        <label className="label">Inclusions (comma separated)</label>
-        <input className="input" placeholder="1st year insurance free, extended warranty, accessories kit" value={inclusions} onChange={(e) => setInclusions(e.target.value)} />
+        <label className="label" htmlFor={`${uid}-incl`}>Inclusions (comma separated)</label>
+        <input id={`${uid}-incl`} className="input" placeholder="1st year insurance free, extended warranty, accessories kit" value={inclusions} onChange={(e) => setInclusions(e.target.value)} />
       </div>
       <div>
-        <label className="label">Note to the group (optional)</label>
-        <input className="input" placeholder="Priority delivery within 2 weeks" value={note} onChange={(e) => setNote(e.target.value)} />
+        <label className="label" htmlFor={`${uid}-note`}>Note to the group (optional)</label>
+        <input id={`${uid}-note`} className="input" placeholder="Priority delivery within 2 weeks" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       <button className="btn-primary w-full" type="button" onClick={(e) => { const f = e.currentTarget.form; if (f && f.reportValidity()) f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }}>Submit bid to {group.members} buyers</button>
     </form>
