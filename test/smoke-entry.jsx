@@ -53,6 +53,10 @@ export async function runSmoke() {
   nav('#/compare');
   check('compare page renders', await until(() => text().includes('Every dealer offer, side by side')));
 
+  nav('#/groups');
+  check('groups page renders filters', await until(() => text().includes('Join buyers who want the same car') && document.querySelectorAll('select').length >= 2));
+  check('every groups filter select has an accessible name', [...document.querySelectorAll('select')].every((el) => el.labels?.length || el.getAttribute('aria-label')));
+
   nav('#/request');
   check('request page renders', await until(() => text().includes('Tell dealers exactly what you want')));
   const unlabeled = [...document.querySelectorAll('form input, form select, form textarea')].filter((el) => !el.labels?.length && !el.getAttribute('aria-label'));
