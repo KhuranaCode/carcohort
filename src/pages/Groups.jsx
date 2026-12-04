@@ -65,10 +65,10 @@ export default function Groups() {
       <SectionHeading kicker="Live buying groups" title="Find your group"
         sub="Join buyers who want the same car in your city. Free and non-binding - your joining simply raises the buyer count dealers bid for." />
       <div className="mt-8 flex flex-wrap gap-3">
-        <select className="input !w-auto" value={city} onChange={(e) => setCity(e.target.value)}>
+        <select className="input !w-auto" aria-label="City" value={city} onChange={(e) => setCity(e.target.value)}>
           <option>All</option>{CITIES.map((c) => <option key={c}>{c}</option>)}
         </select>
-        <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select className="input !w-auto" aria-label="Group status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="All">All statuses</option>
           <option value="forming">Group forming</option>
           <option value="offers-live">Offers live</option>
