@@ -84,7 +84,7 @@ export default function Cars() {
             <Tilt className="h-full" max={3}>
             <div className="card flex h-full flex-col overflow-hidden transition hover:shadow-lift">
               <Link to={`/cars/${c.id}`} className="block bg-gradient-to-br from-brand-50 to-ink-800 p-4" aria-label={`${c.name} full details`}>
-                <CarPhoto car={c} className="mx-auto w-full max-w-xs" />
+                <CarPhoto car={c} className="mx-auto w-full max-w-xs" creditLink={false} />
               </Link>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
