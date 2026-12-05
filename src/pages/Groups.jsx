@@ -20,7 +20,7 @@ export function GroupCard({ group }) {
           <Badge cls={meta.cls}>{meta.label}</Badge>
           <Countdown deadline={group.deadline} />
         </div>
-        <CarPhoto car={car} className="mx-auto mt-2 w-full max-w-xs" />
+        <CarPhoto car={car} className="mx-auto mt-2 w-full max-w-xs" creditLink={false} />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
