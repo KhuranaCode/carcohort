@@ -201,7 +201,7 @@ export function Countdown({ deadline }) {
   );
 }
 
-export function CarPhoto({ car, className = '' }) {
+export function CarPhoto({ car, className = '', creditLink = true }) {
   const src = car && PHOTOS[car.id];
   const c = car && CREDITS[car.id];
   if (!src) {
@@ -215,7 +215,10 @@ export function CarPhoto({ car, className = '' }) {
     <figure className={className}>
       <img src={src} alt={`${car.name} photograph (see photo credits for the exact model year shown)`} loading="lazy" className="aspect-[4/3] w-full rounded-[6px] object-cover" />
       <figcaption className="mt-1 inline-block rounded bg-paper px-2 py-1 text-[10px] leading-tight text-slate-600">
-        Photo shows: {SHOWN[car.id]} · {c.author} · {c.license} · <Link className="underline" to="/credits">credits</Link>
+        Photo shows: {SHOWN[car.id]} · {c.author} · {c.license}
+        {/* A card that is itself a link cannot contain another link, so the
+            credits link is only rendered where the photo is not inside one. */}
+        {creditLink && <> · <Link className="underline" to="/credits">credits</Link></>}
       </figcaption>
     </figure>
   );
