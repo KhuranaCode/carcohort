@@ -24,6 +24,10 @@ const btn = (label) => [...document.querySelectorAll('button')].find((b) => b.te
 export async function runSmoke() {
   const errors = [];
   window.addEventListener('error', (e) => errors.push(String(e.error?.message || e.message)));
+  // React logs invalid DOM nesting (e.g. a link inside a link) via console.error.
+  const nestingWarnings = [];
+  const origError = console.error;
+  console.error = (...args) => { if (String(args[0]).includes('validateDOMNesting')) nestingWarnings.push(String(args[0])); origError(...args); };
   window.localStorage.setItem('carcohort-v1', JSON.stringify({ user: { name: 'Smoke Tester', role: 'buyer' }, reservations: {}, alerts: {}, welcomeSeen: true }));
   const root = createRoot(document.getElementById('root'));
   root.render(React.createElement(App));
@@ -56,11 +60,38 @@ export async function runSmoke() {
   nav('#/groups');
   check('groups page renders filters', await until(() => text().includes('Join buyers who want the same car') && document.querySelectorAll('select').length >= 2));
   check('every groups filter select has an accessible name', [...document.querySelectorAll('select')].every((el) => el.labels?.length || el.getAttribute('aria-label')));
+  check('no nested links on the groups page', nestingWarnings.length === 0);
+
+  nav('#/cars');
+  check('cars page renders', await until(() => document.querySelectorAll('figure').length > 0));
+  check('no nested links on the cars page', nestingWarnings.length === 0);
 
   nav('#/request');
   check('request page renders', await until(() => text().includes('Tell dealers exactly what you want')));
   const unlabeled = [...document.querySelectorAll('form input, form select, form textarea')].filter((el) => !el.labels?.length && !el.getAttribute('aria-label'));
   check('every quote-request field has a label', unlabeled.length === 0);
+
+  // Quote-submit flow (runs in static demo mode, like the live site): a
+  // non-numeric budget must be rejected with an inline error, not saved.
+  const setVal = (el, v) => {
+    const proto = el.tagName === 'SELECT' ? window.HTMLSelectElement.prototype : window.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+    el.dispatchEvent(new window.Event('input', { bubbles: true }));
+    el.dispatchEvent(new window.Event('change', { bubbles: true }));
+  };
+  const modelSel = document.querySelector('form select');
+  const budgetIn = document.querySelector('form input[placeholder*="1700000"]');
+  const dateIn = document.querySelector('form input[type="date"]');
+  setVal(modelSel, modelSel.options[1].value);
+  setVal(budgetIn, 'abc');
+  setVal(dateIn, '2027-01-15');
+  const submitBtn = () => btn('Save request & invite dealer bids (demo)');
+  submitBtn().dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('implausible budget is rejected with an error', await until(() => /plausible budget/i.test(text())) && !text().includes('Quote request saved'));
+  setVal(budgetIn, '17,00,000');
+  submitBtn().dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('valid budget submits and shows confirmation', await until(() => text().includes('Quote request saved')));
+  check('confirmation shows the parsed budget', text().includes('₹17.00 lakh'));
 
   root.unmount();
   const real = errors.filter((e) => !/fetch|network|Failed to fetch/i.test(e));
