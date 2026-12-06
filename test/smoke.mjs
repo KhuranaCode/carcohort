@@ -6,6 +6,10 @@ for (const k of ['window','document','navigator','localStorage','sessionStorage'
 // jsdom has no matchMedia / IntersectionObserver; stub them (reduced-motion = true so animations stay inert).
 dom.window.matchMedia = (q) => ({ matches: /reduce/.test(q) && !/no-preference/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 globalThis.IntersectionObserver = class { observe() {} disconnect() {} unobserve() {} };
+// jsdom does not implement scrollIntoView/scrollTo; stub them so effects that
+// scroll a result into view do not crash the tree.
+dom.window.Element.prototype.scrollIntoView = function () {};
+dom.window.scrollTo = () => {};
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { runSmoke } = await import('/tmp/smoke.bundle.mjs');
 const results = await runSmoke();
