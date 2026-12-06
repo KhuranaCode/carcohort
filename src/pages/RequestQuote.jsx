@@ -29,7 +29,14 @@ export default function RequestQuote() {
     e.preventDefault();
     setError('');
     if (!state.user) { nav('/signin', { state: { back: '/request' } }); return; }
-    const payload = { name: state.user.name, carId, variant, variantText: variantText.trim(), city, budget, deliveryBy };
+    // Same plausibility range as the server; the static demo (no API) must not
+    // save a budget it cannot read. Grouped digits (17,00,000) are fine.
+    const budgetNum = Number(String(budget).replace(/[₹,\s]/g, ''));
+    if (!Number.isFinite(budgetNum) || budgetNum < 30000 || budgetNum > 100000000) {
+      setError('Enter a plausible budget in INR - numbers only, for example 1700000 (between ₹30,000 and ₹10 crore).');
+      return;
+    }
+    const payload = { name: state.user.name, carId, variant, variantText: variantText.trim(), city, budget: budgetNum, deliveryBy };
     if (apiMode) {
       try {
         const r = await fetch('/api/requests', {
