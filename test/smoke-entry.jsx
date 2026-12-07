@@ -70,6 +70,9 @@ export async function runSmoke() {
   check('request page renders', await until(() => text().includes('Tell dealers exactly what you want')));
   const unlabeled = [...document.querySelectorAll('form input, form select, form textarea')].filter((el) => !el.labels?.length && !el.getAttribute('aria-label'));
   check('every quote-request field has a label', unlabeled.length === 0);
+  // A real submit button keeps native validation AND Enter-to-submit working;
+  // a type="button" + synthetic dispatch silently breaks keyboard submission.
+  check('quote form has a real submit button', !!document.querySelector('form button[type="submit"]'));
 
   // Quote-submit flow (runs in static demo mode, like the live site): a
   // non-numeric budget must be rejected with an inline error, not saved.
