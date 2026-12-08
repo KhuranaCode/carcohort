@@ -93,6 +93,7 @@ function Hero({ totalBuyers, groupCount }) {
           <div className="relative" data-hover>
             <div className="hero-photo relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-ink-900/10">
               <img src={PHOTOS.thar} alt="Mahindra Thar photograph" fetchpriority="high" className="hero-photo-img absolute inset-0 h-full w-full object-cover" />
+              <div className="hero-sweep pointer-events-none absolute inset-0" aria-hidden="true" />
             </div>
           </div>
           <Callout className="hero-callout absolute -bottom-5 right-2 sm:right-6">Mahindra Thar · 4 seats</Callout>
