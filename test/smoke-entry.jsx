@@ -62,6 +62,12 @@ export async function runSmoke() {
   check('every groups filter select has an accessible name', [...document.querySelectorAll('select')].every((el) => el.labels?.length || el.getAttribute('aria-label')));
   check('no nested links on the groups page', nestingWarnings.length === 0);
 
+  nav('#/');
+  check('landing renders hero', await until(() => text().includes('Bought together')));
+  // The load timeline animates .hero-sweep; without the element GSAP logs
+  // "target not found" on every landing visit and the light sweep never runs.
+  check('hero sweep element exists for the load animation', !!document.querySelector('.hero-sweep'));
+
   nav('#/cars');
   check('cars page renders', await until(() => document.querySelectorAll('figure').length > 0));
   check('no nested links on the cars page', nestingWarnings.length === 0);
