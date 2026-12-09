@@ -19,7 +19,7 @@ function Page({ title, updated, children, credits }) {
 import { CREDITS, SHOWN } from '../photos.js';
 import { MODELS3D } from '../three/models.js';
 
-const UPDATED = 'October 2026';
+const UPDATED = 'December 2026';
 
 export function Terms() {
   return (
@@ -95,7 +95,7 @@ export function Security() {
         <li>The static hosted preview has no server, so none of the server controls above apply there. Its protection comes from the host and the browser only.</li>
       </ul>
       <h2>Known dependency advisories</h2>
-      <p>npm audit currently reports advisories in development tooling (Vite, esbuild) and in react-router and tailwindcss. Updating them requires major version changes that have not been tested in this build.</p>
+      <p>npm audit currently reports advisories only in development tooling (Vite, esbuild). Fixing them requires a major Vite upgrade that has not been tested in this build. The react-router advisories reported earlier were patched in December 2026 by moving to react-router 7.18.7.</p>
       <h2>Reporting a problem</h2>
       <p>No security contact exists for this prototype yet. One must be added by the owner before any public launch.</p>
     </Page>
