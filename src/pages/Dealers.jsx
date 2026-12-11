@@ -38,7 +38,14 @@ export default function ForDealers() {
 
       <section className="container-x py-16">
         <SectionHeading kicker="Open for bidding" title="Sample groups open for bids (fictional demo data)" />
-        <div className="mt-8 overflow-x-auto">
+        {/* Horizontally scrollable at narrow widths; a tab stop keeps that
+            scroll reachable by keyboard. */}
+        <div
+          className="mt-8 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          role="region"
+          aria-label="Groups open for bidding"
+          tabIndex={0}
+        >
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
