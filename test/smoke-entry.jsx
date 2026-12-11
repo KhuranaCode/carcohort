@@ -56,6 +56,11 @@ export async function runSmoke() {
 
   nav('#/compare');
   check('compare page renders', await until(() => text().includes('Every dealer offer, side by side')));
+  // Wide tables scroll sideways inside their card; without a tab stop the extra
+  // columns are reachable by trackpad only, never by keyboard (WCAG 2.1.1).
+  const scrollers = () => [...document.querySelectorAll('.overflow-x-auto')];
+  const scrollersReachable = () => scrollers().length > 0 && scrollers().every((el) => el.tabIndex >= 0 && (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')));
+  check('compare table scroller is keyboard reachable', scrollersReachable());
 
   nav('#/groups');
   check('groups page renders filters', await until(() => text().includes('Join buyers who want the same car') && document.querySelectorAll('select').length >= 2));
@@ -71,6 +76,10 @@ export async function runSmoke() {
   nav('#/cars');
   check('cars page renders', await until(() => document.querySelectorAll('figure').length > 0));
   check('no nested links on the cars page', nestingWarnings.length === 0);
+
+  nav('#/dealers');
+  check('dealers page renders', await until(() => text().includes('Sample groups open for bids')));
+  check('dealers table scroller is keyboard reachable', scrollersReachable());
 
   nav('#/request');
   check('request page renders', await until(() => text().includes('Tell dealers exactly what you want')));
