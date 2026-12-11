@@ -253,7 +253,15 @@ export function CompareView({ cars, groups, offline = false }) {
           ))}
         </div>
 
-        <div className="card mt-8 hidden overflow-x-auto px-7 md:block">
+        {/* At tablet widths the table is wider than its card, so it scrolls
+            sideways. A tab stop makes that scroll reachable by keyboard, not
+            only by trackpad; the label names the region for screen readers. */}
+        <div
+          className="card mt-8 hidden overflow-x-auto px-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper md:block"
+          role="region"
+          aria-label="Dealer offers comparison table"
+          tabIndex={0}
+        >
           <table className="w-full min-w-[1020px] text-left text-sm">
             <thead>
               <tr className="border-b-2 border-ink-950/10">
