@@ -14,14 +14,22 @@ function OfferForm({ group, onDone }) {
   const [validTill, setValidTill] = useState(group.deadline);
   const [note, setNote] = useState('');
   const [bdError, setBdError] = useState('');
+  const [priceError, setPriceError] = useState('');
   const [bd, setBd] = useState({ exShowroom: '', rto: '', insurance: '', other: '' });
   const car = carById(group.carId);
 
   return (
     <form className="mt-4 space-y-4 rounded-xl bg-slate-50 p-5" onSubmit={(e) => {
       e.preventDefault();
+      // Same plausibility range the server enforces. Without this a demo-mode bid
+      // of "abc" silently did nothing, and a bid of 5 was accepted and became the
+      // group's lowest offer - the price buyers compare against.
       const price = parseInt(onRoad.replace(/[^0-9]/g, ''), 10);
-      if (!price) return;
+      if (!Number.isFinite(price) || price < 30000 || price > 100000000) {
+        setPriceError('Enter the final on-road price in rupees - numbers only, between ₹30,000 and ₹10 crore (for example 1639000).');
+        return;
+      }
+      setPriceError('');
       const num = (v) => parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0;
       const any = Object.values(bd).some((v) => String(v).trim());
       const breakdown = any ? { exShowroom: num(bd.exShowroom), rto: num(bd.rto), insurance: num(bd.insurance), other: num(bd.other) } : undefined;
@@ -55,6 +63,7 @@ function OfferForm({ group, onDone }) {
         <div>
           <label className="label" htmlFor={`${uid}-price`}>Final on-road price (₹)</label>
           <input id={`${uid}-price`} className="input" inputMode="numeric" placeholder="e.g. 1639000" value={onRoad} onChange={(e) => setOnRoad(e.target.value)} required />
+          {priceError && <p role="alert" className="mt-1 text-xs font-semibold text-red-400">{priceError}</p>}
         </div>
         <div>
           <label className="label" htmlFor={`${uid}-valid`}>Offer valid till</label>
