@@ -111,7 +111,35 @@ export async function runSmoke() {
   check('valid budget submits and shows confirmation', await until(() => text().includes('Quote request saved')));
   check('confirmation shows the parsed budget', text().includes('₹17.00 lakh'));
 
+  // Dealer bid form: a demo-mode bid must not be accepted with a price the app
+  // cannot read ("abc" silently did nothing) or with an absurd one (5 rupees
+  // became the group's lowest offer, which is the price buyers compare against).
   root.unmount();
+  window.localStorage.setItem('carcohort-v1', JSON.stringify({ user: { name: 'Smoke Dealer', role: 'dealer' }, reservations: {}, alerts: {}, joined: [], welcomeSeen: true }));
+  const dealerRoot = createRoot(document.getElementById('root'));
+  dealerRoot.render(React.createElement(App));
+  await sleep(200);
+  nav('#/dealer/dashboard');
+  check('dealer dashboard renders for a dealer', await until(() => text().includes('Place a bid')));
+  const openBid = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Place a bid');
+  openBid.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('dealer bid form opens', await until(() => !!document.querySelector('form input[placeholder*="SX(O)"]')));
+  const bidForm = () => document.querySelector('form');
+  const variantIn = () => bidForm().querySelector('input[placeholder*="SX(O)"]');
+  const priceIn = () => bidForm().querySelector('input[placeholder*="1639000"]');
+  const bidBtn = () => [...bidForm().querySelectorAll('button')].find((b) => b.type === 'submit');
+  setVal(variantIn(), 'SX Diesel MT');
+  setVal(priceIn(), 'abc');
+  bidBtn().dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('dealer bid with a non-numeric price is rejected', await until(() => /on-road price in rupees/i.test(text())) && !!bidForm());
+  setVal(priceIn(), '5');
+  bidBtn().dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('dealer bid with an implausible price is rejected', await until(() => /between \u20b930,000 and \u20b910 crore/i.test(text())) && !!bidForm());
+  setVal(priceIn(), '1639000');
+  bidBtn().dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  check('valid dealer bid is accepted', await until(() => /placed 1 bid/i.test(text())));
+  dealerRoot.unmount();
+
   const real = errors.filter((e) => !/fetch|network|Failed to fetch/i.test(e));
   if (real.length) throw new Error('runtime errors: ' + real.join(' | '));
   return results;
