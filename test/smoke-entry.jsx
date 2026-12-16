@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../src/App.jsx';
+import { todayInIST } from '../src/utils.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Poll instead of a fixed 200ms flush: CI runners vary in speed, and the app's
@@ -22,6 +23,13 @@ const text = () => document.body.textContent || '';
 const btn = (label) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
 
 export async function runSmoke() {
+  // Offer dates are Indian calendar dates, so "today" must be the IST date. With
+  // toISOString() an offer that ran out at IST midnight still looked live until
+  // 05:30 IST, because the UTC date was still yesterday.
+  check('today is the IST date just after midnight IST', todayInIST(new Date('2026-12-16T20:30:00Z')) === '2026-12-17');
+  check('today is the IST date late in the IST evening', todayInIST(new Date('2026-12-16T18:00:00Z')) === '2026-12-16');
+  check('an offer that ended yesterday IST counts as expired', '2026-12-16' < todayInIST(new Date('2026-12-16T20:30:00Z')));
+
   const errors = [];
   window.addEventListener('error', (e) => errors.push(String(e.error?.message || e.message)));
   // React logs invalid DOM nesting (e.g. a link inside a link) via console.error.
