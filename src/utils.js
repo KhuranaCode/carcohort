@@ -7,6 +7,16 @@ export function fmtINR(n) {
   return `${sign}₹${abs.toLocaleString('en-IN')}`;
 }
 
+// The offer dates in this app are Indian calendar dates ("valid till 16 Dec"
+// means through the end of that day in India), and every city in the catalogue is
+// Indian. toISOString() is UTC, so between midnight and 05:30 IST it still returns
+// yesterday: an offer that ran out at midnight kept showing as live and reservable.
+export function todayInIST(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+}
+
 export function daysLeft(deadline, now = new Date()) {
   const end = new Date(deadline + 'T23:59:59');
   const ms = end.getTime() - now.getTime();
