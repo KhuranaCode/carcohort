@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { carById, estimateOnRoad, bestOffer, savingsVsEstimate, STATUS_META, CITY_UPLIFT } from '../data.js';
 import { Badge, Countdown, ProgressBar, CarPhoto, Modal } from '../ui.jsx';
-import { fmtINR, fmtDate, daysLeft } from '../utils.js';
+import { fmtINR, fmtDate, daysLeft, todayInIST } from '../utils.js';
 import { useApp } from '../store.jsx';
 
-const isExpired = (o) => !!o.validTill && o.validTill < new Date().toISOString().slice(0, 10);
+const isExpired = (o) => !!o.validTill && o.validTill < todayInIST();
 
 export default function GroupDetail() {
   const { id } = useParams();
