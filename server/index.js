@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CARS, GROUPS } from '../src/data.js';
+import { todayInIST } from '../src/utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'db.json');
@@ -236,7 +237,10 @@ export function createApp() {
     if (!group.offers.some((o) => o.id === offerId)) return res.status(404).json({ error: 'unknown offer' });
     if (!name) return res.status(400).json({ error: 'name required' });
     const offerRec = group.offers.find((o) => o.id === offerId);
-    if (offerRec.validTill && offerRec.validTill < new Date().toISOString().slice(0, 10)) {
+    // Offer dates are Indian calendar dates, so the cut-off must be the Indian date:
+    // toISOString() is UTC and still yesterday until 05:30 IST, which let the server
+    // accept a reservation the (already fixed) UI would no longer offer.
+    if (offerRec.validTill && offerRec.validTill < todayInIST()) {
       return res.status(409).json({ error: 'offer expired' });
     }
     const rec = { groupId, offerId, name, at: new Date().toISOString() };
