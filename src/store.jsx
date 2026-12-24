@@ -71,6 +71,8 @@ export function AppProvider({ children }) {
     signOut: () => setState((s) => ({ ...s, user: null })),
 
     joinGroup: (id) => {
+      // A dealer account bids on a cohort; it must not become a buyer in it.
+      if (state.user?.role === 'dealer') return;
       setState((s) => s.joined.includes(id) ? s : { ...s, joined: [...s.joined, id] });
       if (apiMode && state.user) {
         api(`/api/groups/${id}/join`, { method: 'POST', body: JSON.stringify({ name: state.user.name }) })
