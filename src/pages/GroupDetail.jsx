@@ -40,6 +40,9 @@ export default function GroupDetail() {
 
   const car = carById(group.carId);
   const joined = state.joined.includes(group.id);
+  // Dealers bid on a cohort; they are not buyers in it. Without this they could join
+  // and be told "You're buyer #N", inflating the member count.
+  const isDealer = state.user?.role === 'dealer';
   const members = group.members;
   const meta = STATUS_META[group.status];
   const est = estimateOnRoad(car, group.city);
@@ -78,14 +81,22 @@ export default function GroupDetail() {
             </div>
             <p className="mt-3 text-[11px] text-slate-400">Estimates use an indicative {Math.round((CITY_UPLIFT[group.city] || 0.13) * 100)}% on-road uplift for {group.city}. Final prices come only from dealer offers. Savings are never guaranteed.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button onClick={onJoin} className={joined ? 'btn-ghost' : 'btn-primary'}>
-                {joined ? 'Leave group' : state.user ? 'Join this group - free' : 'Sign in to join - free'}
-              </button>
+              {isDealer ? (
+                <Link to="/dealer/dashboard" className="btn-primary">Open the dealer dashboard</Link>
+              ) : (
+                <button onClick={onJoin} className={joined ? 'btn-ghost' : 'btn-primary'}>
+                  {joined ? 'Leave group' : state.user ? 'Join this group - free' : 'Sign in to join - free'}
+                </button>
+              )}
               <button onClick={() => toggleAlert(group.id)} className="btn-ghost">
                 {alertOn ? '🔔 Price alerts on' : '🔕 Get price alerts'}
               </button>
             </div>
-            {joined && <p className="mt-3 text-sm text-emerald-700">You're buyer #{members} in this group. Joining is non-binding - you only buy if you pick an offer.</p>}
+            {isDealer ? (
+              <p className="mt-3 text-sm text-slate-500">You are signed in as a dealer, so you bid on this cohort rather than joining it. Buyers join free and pick the offer they want.</p>
+            ) : (
+              joined && <p className="mt-3 text-sm text-emerald-700">You're buyer #{members} in this group. Joining is non-binding - you only buy if you pick an offer.</p>
+            )}
           </div>
         </div>
       </div>
