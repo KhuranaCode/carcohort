@@ -68,7 +68,10 @@ export function AppProvider({ children }) {
 
   const api_ = useMemo(() => ({
     signIn: (name, role) => { setState((s) => ({ ...s, user: { name, role } })); setTimeout(restoreMyReservations, 0); },
-    signOut: () => setState((s) => ({ ...s, user: null })),
+    // Signing out forgets this device: joins, reservations and price alerts belong
+    // to whoever was signed in, and on a shared browser the next person would
+    // otherwise inherit them as their own.
+    signOut: () => setState({ ...initial }),
 
     joinGroup: (id) => {
       // A dealer account bids on a cohort; it must not become a buyer in it.
