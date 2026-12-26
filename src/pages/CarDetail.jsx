@@ -88,7 +88,14 @@ export default function CarDetail() {
               </div>
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/groups" className="btn-accent !px-7 !py-3.5">Find a buying group</Link>
+              {/* With no group for this vehicle, "find a buying group" used to drop the
+                  visitor on the unfiltered list of other cars' groups. Point them at the
+                  action that actually starts one instead. */}
+              {groups.length === 0 ? (
+                <Link to="/request" className="btn-accent !px-7 !py-3.5">Request a group quote</Link>
+              ) : (
+                <Link to="/groups" className="btn-accent !px-7 !py-3.5">Find a buying group</Link>
+              )}
               <Link to="/request" className="btn-ghost !px-7 !py-3.5">Request a quote</Link>
               <Link to="/compare" className="btn-ghost !px-7 !py-3.5">Compare offers</Link>
             </div>
