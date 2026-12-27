@@ -54,6 +54,10 @@ export default function RequestQuote() {
 
   if (done) {
     const c = carById(done.carId);
+    // The exact variant the buyer typed is what dealers are matched against, so it
+    // belongs in the confirmation; the tier label is only an indicative price band.
+    const tierLabel = variantTiers(c).find((v) => v.id === done.variant)?.label;
+    const variantLine = done.variantText ? `${done.variantText} (${tierLabel} tier)` : tierLabel;
     return (
       <div className="container-x max-w-2xl py-16">
         <div className="card p-8 text-center">
@@ -62,7 +66,7 @@ export default function RequestQuote() {
           </div>
           <h1 id="quote-saved" className="mt-5 font-display text-2xl font-extrabold text-brand-950">Quote request saved</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            {c.name} · {variantTiers(c).find((v) => v.id === done.variant)?.label} · {done.city} ·
+            {c.name} · {variantLine} · {done.city} ·
             budget {fmtINR(Number(done.budget))} · requested delivery by {fmtDate(done.deliveryBy)}.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
