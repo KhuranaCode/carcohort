@@ -133,6 +133,29 @@ test('unmatched request actually creates a new group (exact variant/budget/date 
   assert.equal(ob.offer.variant, 'DLX Drum');
 });
 
+test('dates must be real calendar dates, not just YYYY-MM-DD shapes', async () => {
+  const req = (deliveryBy) => fetch(`${base}/api/requests`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Date Probe', carId: 'creta', variant: 'mid', city: 'Mumbai', budget: 1700000, deliveryBy }),
+  });
+  // 30 Feb, month 13, 29 Feb in a non-leap year and 31 April are all impossible days.
+  for (const deliveryBy of ['2026-02-30', '2026-13-05', '2027-02-29', '2026-04-31']) {
+    const r = await req(deliveryBy);
+    assert.equal(r.status, 400, `${deliveryBy} must be rejected`);
+  }
+  const leap = await req('2028-02-29');
+  assert.equal(leap.status, 201, '29 Feb 2028 is a real date and must be accepted');
+  const offer = (validTill) => fetch(`${base}/api/groups/creta-mumbai/offers`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ dealer: 'Date Motors', variant: 'SX(O) Petrol DCT', onRoad: 1700000, validTill }),
+  });
+  const badOffer = await offer('2026-02-30');
+  assert.equal(badOffer.status, 400, 'an offer expiry that is not a real date must be rejected, not silently dropped');
+  const okOffer = await offer('2028-02-29');
+  assert.equal(okOffer.status, 201);
+  assert.equal((await okOffer.json()).offer.validTill, '2028-02-29');
+});
+
 test('bootstrap does not expose other people\'s requests or reservations', async () => {
   const anon = await (await fetch(`${base}/api/bootstrap`)).json();
   assert.deepEqual(anon.requests, []);
