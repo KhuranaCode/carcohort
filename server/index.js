@@ -55,6 +55,18 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+// Calendar dates only. The old check was a shape regex, so it accepted days that
+// do not exist (2026-02-30, 2026-13-05, 2027-02-29): the request was stored with
+// that date and the dealer dashboard then printed the raw string while every other
+// surface rendered "Invalid Date". Round-trip through UTC and compare the parts.
+function isCalendarDate(value) {
+  const s = String(value || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 function securityHeaders(_req, res, next) {
   res.setHeader('Content-Security-Policy', CSP);
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -147,6 +159,10 @@ export function createApp() {
     if (!Number.isFinite(onRoad) || onRoad < 30000 || onRoad > 100000000) {
       return res.status(400).json({ error: 'onRoad must be a plausible price in INR' });
     }
+    const validTill = String(req.body?.validTill || '').trim();
+    if (validTill && !isCalendarDate(validTill)) {
+      return res.status(400).json({ error: 'validTill must be a real calendar date (YYYY-MM-DD)' });
+    }
     const inclusions = Array.isArray(req.body?.inclusions)
       ? req.body.inclusions.map((s) => String(s).trim().slice(0, 80)).filter(Boolean).slice(0, 8)
       : [];
@@ -166,7 +182,7 @@ export function createApp() {
       onRoad,
       inclusions,
       breakdown,
-      validTill: /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.validTill || '')) ? String(req.body.validTill) : '',
+      validTill,
       rating: 0, // new dealers have no rating yet
       note: String(req.body?.note || '').trim().slice(0, 200),
       submittedAt: new Date().toISOString(),
@@ -195,7 +211,7 @@ export function createApp() {
     if (!Number.isFinite(budget) || budget < 30000 || budget > 100000000) {
       return res.status(400).json({ error: 'budget must be a plausible amount in INR' });
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(deliveryBy)) return res.status(400).json({ error: 'deliveryBy must be YYYY-MM-DD' });
+    if (!isCalendarDate(deliveryBy)) return res.status(400).json({ error: 'deliveryBy must be a real calendar date (YYYY-MM-DD)' });
     const db = loadDb();
     if ((db.requests || []).length >= LIMITS.requests || (db.customGroups || []).length >= LIMITS.customGroups) {
       return res.status(409).json({ error: 'demo storage limit reached' });
