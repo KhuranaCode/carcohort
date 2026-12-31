@@ -95,7 +95,7 @@ export function Security() {
         <li>The static hosted preview has no server, so none of the server controls above apply there. Its protection comes from the host and the browser only.</li>
       </ul>
       <h2>Known dependency advisories</h2>
-      <p>npm audit currently reports advisories only in development tooling (Vite, esbuild). Fixing them requires a major Vite upgrade that has not been tested in this build. The react-router advisories reported earlier were patched in December 2026 by moving to react-router 7.18.7.</p>
+      <p>npm audit currently reports five advisories, all in the dev and build toolchain rather than code the app imports at runtime: Vite (critical - path traversal in optimized-deps map handling), parse5 (high), and esbuild, postcss-selector-parser and semver (moderate). Clearing them needs a major Vite upgrade together with its lockfile, which has not been done in this build. The react-router advisories reported earlier were patched in December 2026 by moving to react-router 7.18.7.</p>
       <h2>Reporting a problem</h2>
       <p>No security contact exists for this prototype yet. One must be added by the owner before any public launch.</p>
     </Page>
