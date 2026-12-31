@@ -8,15 +8,9 @@ Similar group-buying ideas already exist (for example groupwe.in, groupify.co.in
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| ![Landing hero](docs/screenshots/78-01-desktop-hero.jpg) | ![Journey scene](docs/screenshots/79-02-desktop-journey.jpg) |
-| ![Vehicle catalogue](docs/screenshots/80-03-desktop-catalogue.jpg) | ![Group page with dealer offers](docs/screenshots/81-04-desktop-group.jpg) |
-| ![Photo credits page](docs/screenshots/82-05-desktop-photo-credits.jpg) | ![Mobile home](docs/screenshots/83-06-mobile-home.jpg) |
+There are no screenshots in this repository - the seven images this section used to point at were never committed, so they rendered as broken images here. The live demo is the reference: <https://khuranacode.github.io/carcohort/> (desktop and mobile).
 
-Mobile catalogue: ![Mobile catalogue](docs/screenshots/84-07-mobile-catalogue.jpg)
-
-Vehicle photos are real photographs from Wikimedia Commons, each with author and licence on the in-app Photo credits page and in `src/assets/photos/credits.json`. Each photo is labelled with the model, generation and market it actually shows, which can differ from a current variant. The Ather 450X has no verified openly licensed photo yet and shows a labelled placeholder.
+Vehicle photos are real photographs from Wikimedia Commons, each with author and licence on the in-app Photo credits page and in `src/photos.js`. Each photo is labelled with the model, generation and market it actually shows, which can differ from a current variant. The Ather 450X has no verified openly licensed photo yet and shows a labelled placeholder.
 
 The home-page hero shows a real photograph of the Mahindra Thar (author and licence on the in-app Photo credits page). The vehicle detail pages show interactive 3D models for nine catalogue vehicles. Each model is licensed CC BY 4.0 via Sketchfab, and its title, author and source link are listed on the in-app Photo credits page and in `src/three/models.js`. They are visual demos, not manufacturer endorsement. Materials and lighting are adjusted at runtime. Rendering uses three.js (MIT licence).
 
