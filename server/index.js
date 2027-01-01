@@ -5,7 +5,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CARS, GROUPS } from '../src/data.js';
+import { CARS, CITIES, GROUPS } from '../src/data.js';
 import { todayInIST } from '../src/utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -202,12 +202,18 @@ export function createApp() {
     const carId = String(b.carId || '');
     const variant = String(b.variant || '').slice(0, 20);
     const variantText = String(b.variantText || '').trim().slice(0, 60);
-    const city = String(b.city || '').slice(0, 40);
+    // The app's city list is fixed (src/data.js CITIES) and the groups it shows are per
+    // city, so the API has to hold the same set: an unknown city used to create a group
+    // no filter could reach, and "mumbai" or " Mumbai " created a second Mumbai group
+    // instead of joining the existing one. Match case-insensitively and store the
+    // canonical name.
+    const cityRaw = String(b.city || '').trim().slice(0, 40);
+    const city = CITIES.find((c) => c.toLowerCase() === cityRaw.toLowerCase()) || '';
     const budget = Number.parseInt(b.budget, 10);
     const deliveryBy = String(b.deliveryBy || '').slice(0, 10);
     if (!name) return res.status(400).json({ error: 'name required' });
     if (!CARS.some((c) => c.id === carId)) return res.status(400).json({ error: 'unknown car' });
-    if (!city) return res.status(400).json({ error: 'city required' });
+    if (!city) return res.status(400).json({ error: `city must be one of: ${CITIES.join(', ')}` });
     if (!Number.isFinite(budget) || budget < 30000 || budget > 100000000) {
       return res.status(400).json({ error: 'budget must be a plausible amount in INR' });
     }
