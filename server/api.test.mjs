@@ -156,6 +156,24 @@ test('dates must be real calendar dates, not just YYYY-MM-DD shapes', async () =
   assert.equal((await okOffer.json()).offer.validTill, '2028-02-29');
 });
 
+test('city must be one of the app\'s cities, and case or padding cannot split a group', async () => {
+  const req = (city) => fetch(`${base}/api/requests`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'City Probe', carId: 'creta', variant: 'mid', city, budget: 1700000, deliveryBy: '2027-03-01' }),
+  });
+  const unknown = await req('Atlantis');
+  assert.equal(unknown.status, 400, 'a city outside CITIES must be rejected');
+  const lower = await req('mumbai');
+  assert.equal(lower.status, 201);
+  const lowerBody = await lower.json();
+  assert.equal(lowerBody.request.city, 'Mumbai', 'the canonical city name is stored');
+  assert.equal(lowerBody.groupId, 'creta-mumbai', 'a lowercase city joins the existing Mumbai group');
+  assert.equal(lowerBody.created, false, 'no second Mumbai group is created');
+  const padded = await req('  Pune  ');
+  assert.equal(padded.status, 201);
+  assert.equal((await padded.json()).request.city, 'Pune');
+});
+
 test('bootstrap does not expose other people\'s requests or reservations', async () => {
   const anon = await (await fetch(`${base}/api/bootstrap`)).json();
   assert.deepEqual(anon.requests, []);
