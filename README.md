@@ -50,7 +50,7 @@ Set `HOST` to change the bind address. Do not expose the API publicly: it has no
 
 ## Security notes
 
-Express path: security headers and CSP, 10 kB JSON body limit, in-memory rate limits (per IP), caps on stored records, loopback bind by default. Rate limits and headers do not replace authentication. `npm audit` still reports development-server and build-time advisories (vite, esbuild, tailwind/postcss) that need major upgrades; they do not ship in the built site.
+Express path: security headers and CSP, 10 kB JSON body limit, in-memory rate limits (per IP), caps on stored records, loopback bind by default. Rate limits and headers do not replace authentication. `npm audit` reports five advisories, all in the dev and build toolchain rather than code the app imports at runtime: Vite (critical - path traversal in optimized-deps map handling), parse5 (high), and esbuild, postcss-selector-parser and semver (moderate). Clearing them needs a major Vite upgrade together with its lockfile. The react-router advisories reported earlier were patched by moving to react-router 7.18.7.
 
 ## Stack
 
